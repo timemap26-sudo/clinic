@@ -3,6 +3,11 @@ var UI_TEXT = {
   title: ['诊所邮件助理', '診所郵件助理', 'Clinic mail assistant'],
   intro: ['来信先分类，再转给负责的医生，并备好回复草稿。', '來信先分類，再轉給負責的醫生，並備好回覆草稿。', 'Sorts incoming mail, forwards it to the right doctor and prepares a reply.'],
   sample: ['雏形示范：全部是假资料，不会真的寄信。请不要输入真实病人资料。', '雛形示範：全部是假資料，不會真的寄信。請不要輸入真實病人資料。', 'Prototype with made-up data. No email is sent. Please do not enter real patient information.'],
+  caption: ['先看内容，再找医生，写好草稿，最后由人看过再寄。', '先看內容，再找醫生，寫好草稿，最後由人看過再寄。', 'Read, sorted and drafted, then checked by a person.'],
+  summary: ['{all} 封来信：{draft} 封已写好草稿等待确认，{staff} 封需要由人处理。', '{all} 封來信：{draft} 封已寫好草稿等待確認，{staff} 封需要由人處理。', '{all} emails: {draft} have a draft to review and {staff} need a person.'],
+  deskBadge: ['前台', '櫃檯', 'Desk'],
+  footer: ['诊所邮件助理雏形', '診所郵件助理雛形', 'Clinic mail assistant prototype'],
+  aboutSample: ['关于这个示范', '關於這個示範', 'About this demo'],
   languages: ['语言', '語言', 'Language'],
   pages: ['页面', '頁面', 'Pages'],
   tabInbox: ['收件箱', '收件匣', 'Inbox'],
@@ -73,13 +78,4 @@ var UI_TEXT = {
   limit3: ['程序不读附件。紧急邮件也不能只靠它来发现。', '程式不讀附件。緊急郵件也不能只靠它來發現。', 'Attachments are not read. Do not rely on this alone to spot emergencies.']
 };
 
-/** 药柜抽屉上的药名。 */
-var HERBS = [
-  ['当归', '當歸', 'Angelica'], ['黄芪', '黃耆', 'Astragalus'], ['甘草', '甘草', 'Licorice'], ['人参', '人參', 'Ginseng'],
-  ['陈皮', '陳皮', 'Citrus peel'], ['茯苓', '茯苓', 'Poria'], ['川芎', '川芎', 'Lovage'], ['菊花', '菊花', 'Mum flower'],
-  ['红枣', '紅棗', 'Jujube'], ['枸杞', '枸杞', 'Goji'], ['桂枝', '桂枝', 'Cinnamon'], ['半夏', '半夏', 'Pinellia'],
-  ['柴胡', '柴胡', 'Bupleurum'], ['麦冬', '麥冬', 'Lilyturf'], ['薄荷', '薄荷', 'Mint'], ['丹参', '丹參', 'Red sage'],
-  ['杏仁', '杏仁', 'Apricot seed'], ['白芍', '白芍', 'Peony root'], ['生姜', '生薑', 'Ginger'], ['连翘', '連翹', 'Forsythia'],
-  ['山药', '山藥', 'Yam'], ['黄连', '黃連', 'Coptis'], ['百合', '百合', 'Lily bulb'], ['艾叶', '艾葉', 'Mugwort']
-];
-if (typeof module !== 'undefined' && module.exports) module.exports = { UI_TEXT: UI_TEXT, HERBS: HERBS };
+if (typeof module !== 'undefined' && module.exports) module.exports = { UI_TEXT: UI_TEXT };

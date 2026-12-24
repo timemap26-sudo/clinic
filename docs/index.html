@@ -5,27 +5,28 @@
 <title>诊所邮件助理</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="style.css?v=2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<header>
-  <div class="in top">
-    <div class="words">
-      <div class="langs" role="group" id="langs"></div>
-      <div class="brand"><span class="seal" aria-hidden="true">平<br>安</span><h1 data-t="title"></h1></div>
-      <p class="intro" data-t="intro"></p>
-      <p class="sample" data-t="sample"></p>
+<div class="topbar"><div class="in">
+  <svg viewBox="0 0 20 16" width="16" height="13" aria-hidden="true"><path d="M0 2.6 10 9.4 20 2.6V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2ZM1 0H19L10 6.4Z" fill="currentColor"/></svg>
+  <span data-t="sample"></span>
+</div></div>
+<header><div class="in">
+  <div class="brand"><h1 data-t="title"></h1><p data-t="intro"></p></div>
+  <div class="menu">
+    <div role="tablist" id="tabs">
+      <button role="tab" id="t-inbox" aria-controls="inbox" data-t="tabInbox"></button>
+      <button role="tab" id="t-try" aria-controls="try" data-t="tabTry"></button>
+      <button role="tab" id="t-tables" aria-controls="tables" data-t="tabTables"></button>
+      <button role="tab" id="t-how" aria-controls="how" data-t="tabHow"></button>
     </div>
+    <div role="group" id="langs"></div>
   </div>
-  <svg id="cabinet" viewBox="0 0 720 340" preserveAspectRatio="xMinYMin slice" aria-hidden="true"></svg>
-</header>
-<nav><div class="in" role="tablist" id="tabs">
-  <button role="tab" id="t-inbox" aria-controls="inbox" data-t="tabInbox"></button>
-  <button role="tab" id="t-try" aria-controls="try" data-t="tabTry"></button>
-  <button role="tab" id="t-tables" aria-controls="tables" data-t="tabTables"></button>
-  <button role="tab" id="t-how" aria-controls="how" data-t="tabHow"></button>
-</div></nav>
+</div></header>
+<div class="hero" id="hero"><img src="hero.svg?v=3" alt=""><div class="in"><p data-t="caption"></p></div></div>
+<div class="band"><div class="in"><p id="summary"></p><button id="goTry" data-t="tabTry"></button></div></div>
 <main class="in">
   <section id="inbox" role="tabpanel" aria-labelledby="t-inbox">
     <div class="filters" id="filters"></div>
@@ -60,15 +61,19 @@
   <section id="how" role="tabpanel" aria-labelledby="t-how" hidden>
     <h2 data-t="howHeading"></h2>
     <ol class="steps" id="steps"></ol>
-    <div class="pair">
-      <div><h2 data-t="dataHeading"></h2><p data-t="dataBody"></p></div>
-      <div><h2 data-t="limitsHeading"></h2><ul><li data-t="limit1"></li><li data-t="limit2"></li><li data-t="limit3"></li></ul></div>
-    </div>
+    <h2 data-t="dataHeading"></h2><p class="prose" data-t="dataBody"></p>
   </section>
 </main>
-<script src="core.js?v=2"></script>
-<script src="demo-data.js?v=2"></script>
-<script src="i18n.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<footer>
+  <div class="in cols">
+    <div><h2 data-t="aboutSample"></h2><p data-t="sample"></p></div>
+    <div><h2 data-t="limitsHeading"></h2><ul><li data-t="limit1"></li><li data-t="limit2"></li><li data-t="limit3"></li></ul></div>
+  </div>
+  <div class="base"><div class="in" data-t="footer"></div></div>
+</footer>
+<script src="core.js?v=3"></script>
+<script src="demo-data.js?v=3"></script>
+<script src="i18n.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

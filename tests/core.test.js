@@ -160,8 +160,8 @@ test('Apps Script 的核心规则与网页版一致', () => {
 });
 
 test('界面文字三种语言都齐全，页面用到的都存在', () => {
-  const { UI_TEXT, HERBS } = require('../docs/i18n.js');
-  for (const [key, values] of [...Object.entries(UI_TEXT), ...HERBS.entries()]) {
+  const { UI_TEXT } = require('../docs/i18n.js');
+  for (const [key, values] of Object.entries(UI_TEXT)) {
     assert.equal(values.length, 3, key);
     assert.ok(values.every(Boolean), key);
     assert.doesNotMatch(values[2], /[\u4e00-\u9fff]/, key);
