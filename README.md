@@ -11,6 +11,8 @@
 | `docs/` | 示范网页，只用假资料，不会寄信 |
 | `docs/core.js` | 分类、排期和草稿的规则，网页版和正式版共用 |
 | `docs/i18n.js` | 示范网页的繁体、简体和英文文字 |
+| `docs/preview.png` | 在 Facebook 等处分享链接时显示的预览图 |
+| `social/facebook-post.md` | Facebook 贴文文字 |
 | `apps-script/` | 在诊所自己的 Google Workspace 里运行的程序 |
 | `tests/` | 自动测试 |
 
