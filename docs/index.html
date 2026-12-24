@@ -5,219 +5,70 @@
 <title>诊所邮件助理</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1916);--ink:light-dark(#12211d,#e8f1ed);--soft:light-dark(#566660,#a3b5ae);--line:light-dark(#d5dfda,#2a403a);--field:light-dark(#eef5f0,#13271f);--brand:#00463c;--link:light-dark(#00594c,#a8dccb);--pick:light-dark(#dceee4,#1d3a30);--bad:light-dark(#b3261e,#ff9d8c);--badbg:light-dark(#fdebe7,#3b1a16)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
-header{background:var(--brand);color:#fff}
-.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-header .in{padding-top:28px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 8px}
-header p{margin:0;color:#d5e8df;max-width:44em}
-nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px}
-nav button{background:none;border:0;color:#d5e8df;padding:10px 14px;border-radius:8px 8px 0 0}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:650}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px}
-:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
-main{padding-block:22px 56px}
-[hidden]{display:none!important}
-h2{font-size:22px;line-height:1.3;margin:0 0 10px}
-h3{font-size:16px;margin:22px 0 6px}
-.mail{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
-.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.list button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 12px}
-.list button:hover{background:var(--field)}
-.list button[aria-current=true]{background:var(--pick)}
-.list b,.list span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list span{color:var(--soft);font-size:14px}
-.list .urgent{color:var(--bad);font-weight:650}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.btn{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
-.btn[aria-pressed=true]{background:var(--pick);border-color:var(--link)}
-.go{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
-.back{display:none}
-.quote,.note{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:8px;padding:14px 16px;margin:0}
-.meta{color:var(--soft);font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}
-.result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0;border-block:1px solid var(--line);padding-block:14px}
-.result dt{color:var(--soft);font-size:14px}.result dd{margin:0;font-weight:650;overflow-wrap:anywhere}
-.alert{background:var(--badbg);color:var(--bad);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-weight:650}
-ul.why{margin:0;padding-inline-start:1.2em}
-textarea,input,select{width:100%;background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px 12px}
-textarea{resize:vertical;min-height:120px;display:block}
-#draft{min-height:270px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-label{display:block;font-weight:600;margin:14px 0 5px}
-.wrap{overflow-x:auto;margin-bottom:30px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:start;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-th{color:var(--soft);font-weight:500;font-size:14px}
-.steps{max-width:46em}.steps li{margin-bottom:10px}
-@media(max-width:760px){
- .mail{display:block}.mail.open .left{display:none}.mail:not(.open) .right{display:none}
- .back{display:inline-block;margin-bottom:14px}
- #try .mail .right,#try .mail .left{display:block}#try .right{margin-top:28px}
- nav button{padding:10px}
-}
-@media(max-width:600px){.result{grid-template-columns:1fr;gap:8px}.result div{display:grid;grid-template-columns:5em 1fr}
- .stack thead{display:none}.stack tr{display:block;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em 1fr;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}}
-</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<header><div class="in">
-  <h1>诊所邮件助理</h1>
-  <p>雏形示范，全部是假资料，不会真的寄信。请不要输入真实病人资料。</p>
-  <nav role="tablist" aria-label="页面">
-    <button role="tab" id="t-inbox" aria-controls="inbox" aria-selected="true">收件箱</button>
-    <button role="tab" id="t-try" aria-controls="try" aria-selected="false">试写一封</button>
-    <button role="tab" id="t-tables" aria-controls="tables" aria-selected="false">资料表</button>
-    <button role="tab" id="t-how" aria-controls="how" aria-selected="false">怎么运作</button>
-  </nav>
-</div></header>
+<header>
+  <div class="in top">
+    <div class="words">
+      <div class="langs" role="group" id="langs"></div>
+      <div class="brand"><span class="seal" aria-hidden="true">平<br>安</span><h1 data-t="title"></h1></div>
+      <p class="intro" data-t="intro"></p>
+      <p class="sample" data-t="sample"></p>
+    </div>
+  </div>
+  <svg id="cabinet" viewBox="0 0 720 340" preserveAspectRatio="xMinYMin slice" aria-hidden="true"></svg>
+</header>
+<nav><div class="in" role="tablist" id="tabs">
+  <button role="tab" id="t-inbox" aria-controls="inbox" data-t="tabInbox"></button>
+  <button role="tab" id="t-try" aria-controls="try" data-t="tabTry"></button>
+  <button role="tab" id="t-tables" aria-controls="tables" data-t="tabTables"></button>
+  <button role="tab" id="t-how" aria-controls="how" data-t="tabHow"></button>
+</div></nav>
 <main class="in">
   <section id="inbox" role="tabpanel" aria-labelledby="t-inbox">
     <div class="filters" id="filters"></div>
     <div class="mail" id="mail">
-      <div class="left"><ul class="list" id="list"></ul></div>
-      <div class="right"><button class="btn back" id="back">返回收件箱</button><div id="detail"></div></div>
+      <ul class="list left" id="list"></ul>
+      <div class="right"><button class="btn back" id="back" data-t="back"></button><article class="paper" id="detail"></article></div>
     </div>
   </section>
 
   <section id="try" role="tabpanel" aria-labelledby="t-try" hidden>
     <div class="mail">
       <form class="left" id="form">
-        <h2>用自己的话试试看</h2>
-        <label for="who">寄件人</label><select id="who"></select>
-        <label for="subject">主旨</label><input id="subject" value="请问看诊" autocomplete="off">
-        <label for="body">内容</label><textarea id="body">您好，我人在加拿大，想预约视频看诊，请问要怎么安排？</textarea>
-        <div class="row"><button class="btn go">看看怎么处理</button></div>
+        <h2 data-t="tryHeading"></h2>
+        <label for="who" data-t="sender"></label><select id="who"></select>
+        <label for="subject" data-t="subject"></label><input id="subject" autocomplete="off">
+        <label for="body" data-t="message"></label><textarea id="body"></textarea>
+        <button class="btn go" data-t="run"></button>
       </form>
-      <div class="right" id="tryResult" aria-live="polite"></div>
+      <article class="right paper" id="tryResult" aria-live="polite"></article>
     </div>
   </section>
 
   <section id="tables" role="tabpanel" aria-labelledby="t-tables" hidden>
-    <h2>排期表</h2><p class="meta">顺序按登记日期计算，每位医生分开排。</p><div class="wrap" id="queueTable"></div>
-    <h2>病人与负责医生</h2><div class="wrap" id="patientTable"></div>
-    <h2>Jane 导出的预约</h2><p class="meta">示范导出时间：<span id="exported"></span>。超过 24 小时就不再用来回复。</p><div class="wrap" id="janeTable"></div>
-    <h2>医生信箱</h2><div class="wrap" id="doctorTable"></div>
+    <h2 data-t="queueHeading"></h2><p class="meta" data-t="queueNote"></p><div class="wrap" id="queueTable"></div>
+    <h2 data-t="janeHeading"></h2><p class="meta" id="janeNote"></p><div class="wrap" id="janeTable"></div>
+    <div class="pair">
+      <div><h2 data-t="patientsHeading"></h2><div class="wrap" id="patientTable"></div></div>
+      <div><h2 data-t="doctorsHeading"></h2><div class="wrap" id="doctorTable"></div></div>
+    </div>
   </section>
 
   <section id="how" role="tabpanel" aria-labelledby="t-how" hidden>
-    <h2>一封邮件进来之后</h2>
-    <ol class="steps">
-      <li><b>先看有没有紧急或病情内容。</b>有的话只通知医生和前台，不写回复。</li>
-      <li><b>用寄件人的 email 找负责医生。</b>找到就转寄；找不到，或对应多位医生，就交给前台。</li>
-      <li><b>判断要问什么。</b>分成境内现场、境内远程、境外远程、排期进度、已有预约、改期或取消。</li>
-      <li><b>套用诊所核准的范本写草稿。</b>排期进度和预约时间只回复本人的资料。</li>
-      <li><b>由人看过再寄。</b>这个版本没有自动寄出的功能。</li>
-    </ol>
-    <h2>资料放在哪里</h2>
-    <p class="steps">正式版在诊所自己的 Google Workspace 里运行，读取诊所的 Gmail 和 Google 表格。它按关键词和名单判断，不使用 AI，也不会把邮件传给其他公司。</p>
-    <h2>目前的限制</h2>
-    <ul class="steps">
-      <li>关键词会有判断错的时候，所以要先试跑，再由人确认草稿。</li>
-      <li>Jane 没有直接连接，需要由工作人员定期导出预约资料。</li>
-      <li>程序不读附件。紧急邮件也不能只靠它来发现。</li>
-    </ul>
+    <h2 data-t="howHeading"></h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="pair">
+      <div><h2 data-t="dataHeading"></h2><p data-t="dataBody"></p></div>
+      <div><h2 data-t="limitsHeading"></h2><ul><li data-t="limit1"></li><li data-t="limit2"></li><li data-t="limit3"></li></ul></div>
+    </div>
   </section>
 </main>
-<script src="core.js"></script>
-<script src="demo-data.js"></script>
-<script>
-{
-const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const items = DemoData.emails.map((email) => ({ email, result: ClinicCore.process(email, DemoData, DemoData.now), sent: false }));
-let current = 0, filter = 'all';
-const status = (x) => x.sent ? '示范：已标记寄出' : x.result.draft ? '草稿待确认' : x.result.category === 'automated' ? '略过' : '由人处理';
-const filters = [['all', '全部', () => true], ['draft', '草稿待确认', (x) => x.result.draft && !x.sent],
-  ['staff', '由人处理', (x) => !x.result.draft && x.result.category !== 'automated']];
-
-function resultView(email, r) {
-  const box = document.createDocumentFragment();
-  if (r.category === 'urgent') box.append(el('p', { className: 'alert', textContent: '可能是紧急状况，请立刻处理。' }));
-  const dl = el('dl', { className: 'result' });
-  const staff = r.frontDesk ? '前台' : '';
-  [['分类', r.categoryLabel], ['转给', [r.doctor && r.doctor.name, staff].filter(Boolean).join('、') || '不转寄'], ['回复', r.draft ? '已写草稿' : '不写草稿']]
-    .forEach(([k, v]) => dl.append(el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
-  const why = el('ul', { className: 'why' });
-  r.reasons.forEach((t) => why.append(el('li', { textContent: t })));
-  box.append(dl, el('h3', { textContent: '为什么这样处理' }), why);
-  return box;
-}
-
-function drawFilters() {
-  $('filters').replaceChildren(...filters.map(([key, name, test]) => {
-    const b = el('button', { className: 'btn', textContent: `${name} ${items.filter(test).length}` });
-    b.setAttribute('aria-pressed', key === filter);
-    b.onclick = () => { filter = key; drawFilters(); drawList(); };
-    return b;
-  }));
-}
-function drawList() {
-  const test = filters.find((f) => f[0] === filter)[2];
-  const shown = items.map((x, i) => [x, i]).filter(([x]) => test(x));
-  $('list').replaceChildren(...shown.map(([x, i]) => {
-    const b = el('button', {}, el('b', { textContent: x.email.subject }), el('span', { textContent: x.email.from.replace(/\s*<.*/, '') }),
-      el('span', { className: x.result.category === 'urgent' ? 'urgent' : '', textContent: `${x.result.categoryLabel}，${status(x)}` }));
-    b.setAttribute('aria-current', i === current);
-    b.onclick = () => { current = i; drawList(); drawDetail(); $('mail').classList.add('open'); if (innerWidth <= 760) $('mail').scrollIntoView(); };
-    return el('li', {}, b);
-  }));
-  if (!shown.length) $('list').append(el('li', { className: 'meta', textContent: '这里没有邮件。' }));
-}
-function drawDetail() {
-  const x = items[current], { email, result } = x;
-  const nodes = [el('h2', { textContent: email.subject }), el('p', { className: 'meta', textContent: '寄件人：' + email.from + (email.replyTo ? '，回信地址：' + email.replyTo : '') }),
-    el('p', { className: 'quote', textContent: email.body }), resultView(email, result)];
-  if (result.draft) {
-    const area = el('textarea', { id: 'draft', value: x.edited ?? result.draft, readOnly: x.sent });
-    area.oninput = () => { x.edited = area.value; };
-    const send = el('button', { className: 'btn go', textContent: x.sent ? '改回待确认' : '标记为已寄出（示范）' });
-    send.onclick = () => { x.sent = !x.sent; drawFilters(); drawList(); drawDetail(); };
-    nodes.push(el('label', { htmlFor: 'draft', textContent: '回复草稿，可以修改' }), area, el('div', { className: 'row' }, send));
-  }
-  $('detail').replaceChildren(...nodes);
-}
-$('back').onclick = () => $('mail').classList.remove('open');
-
-const senders = [...DemoData.patients, ...DemoData.queue].map((p) => [p.email, p.name]);
-$('who').append(el('option', { value: 'new.patient@example.com', textContent: '不在名单中的新病人' }),
-  ...[...new Map(senders)].map(([email, name]) => el('option', { value: email, textContent: `${name}（${email}）` })));
-function tryIt() {
-  const email = { from: $('who').value, subject: $('subject').value, body: $('body').value };
-  const r = ClinicCore.process(email, DemoData, DemoData.now);
-  $('tryResult').replaceChildren(el('h2', { textContent: '处理结果' }), resultView(email, r));
-  if (r.draft) $('tryResult').append(el('h3', { textContent: '回复草稿' }), el('p', { className: 'note', textContent: r.draft }));
-}
-$('form').onsubmit = (e) => { e.preventDefault(); tryIt(); };
-
-const doctor = (id) => (DemoData.doctors.find((d) => d.id === id) || {}).name || '';
-function table(id, heads, rows) {
-  $(id).append(el('table', { className: 'stack' }, el('thead', {}, el('tr', {}, ...heads.map((h) => el('th', { textContent: h })))),
-    el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c, i) => { const td = el('td', { textContent: c }); td.dataset.l = heads[i]; return td; }))))));
-}
-table('queueTable', ['登记日期', '病人', '医生', '状态', '目前顺序'], DemoData.queue.map((q) => [q.joinedDate, q.name, doctor(q.doctorId), q.status, ClinicCore.queuePosition(q, DemoData) || '无']));
-table('patientTable', ['病人', 'email', '医生'], DemoData.patients.map((p) => [p.name, p.email, doctor(p.doctorId)]));
-table('janeTable', ['预约时间', 'email', '医生', '类型', '状态'], DemoData.appointments.map((a) => [a.time, a.email, doctor(a.doctorId), a.type, a.status]));
-table('doctorTable', ['医生', 'email'], DemoData.doctors.map((d) => [d.name, d.email]));
-$('exported').textContent = DemoData.settings.janeExportedAt;
-
-const tabs = [...document.querySelectorAll('[role=tab]')];
-function openTab(tab) {
-  tabs.forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
-}
-tabs.forEach((t, i) => {
-  t.onclick = () => openTab(t);
-  t.onkeydown = (e) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (step) { const next = tabs[(i + step + tabs.length) % tabs.length]; openTab(next); next.focus(); }
-  };
-});
-drawFilters(); drawList(); drawDetail(); tryIt();
-}
-</script>
+<script src="core.js?v=2"></script>
+<script src="demo-data.js?v=2"></script>
+<script src="i18n.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

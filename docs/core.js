@@ -43,36 +43,125 @@ var ClinicCore = (function () {
       'california', 'new york', 'texas', 'new jersey', 'washington state', 'in the us', 'in the u.s.', 'in the united states']
   };
 
+  // 界面文字依序是：简体、繁体、英文
+  var LOCALES = ['zh-Hans', 'zh-Hant', 'en'];
+
   var CATEGORY_LABELS = {
-    urgent: '紧急', clinical: '病情问题', change: '改期或取消', queue: '排期进度', existing: '查询已有预约',
-    booking_onsite: '预约：境内现场', booking_us_remote: '预约：境内远程', booking_overseas_remote: '预约：境外远程',
-    booking_unclear: '预约：类型不明', other: '其他', automated: '系统或广告邮件'
+    urgent: ['紧急', '緊急', 'Urgent'],
+    clinical: ['病情问题', '病情問題', 'Medical question'],
+    change: ['改期或取消', '改期或取消', 'Reschedule or cancel'],
+    queue: ['排期进度', '排期進度', 'Waiting list status'],
+    existing: ['查询已有预约', '查詢已有預約', 'Existing appointment'],
+    booking_onsite: ['预约：境内现场', '預約：境內現場', 'Booking: in person, US'],
+    booking_us_remote: ['预约：境内远程', '預約：境內遠端', 'Booking: remote, US'],
+    booking_overseas_remote: ['预约：境外远程', '預約：境外遠端', 'Booking: remote, overseas'],
+    booking_unclear: ['预约：类型不明', '預約：類型不明', 'Booking: type unclear'],
+    other: ['其他', '其他', 'Other'],
+    automated: ['系统或广告邮件', '系統或廣告郵件', 'Automated or marketing']
   };
+
+  var FIELD_LABELS = {
+    clinicName: ['诊所名称', '診所名稱', 'clinic name'], clinicPhone: ['诊所电话', '診所電話', 'clinic phone'],
+    clinicAddress: ['诊所地址', '診所地址', 'clinic address'], bookingLink: ['预约网址', '預約網址', 'booking link'],
+    timezoneLabel: ['时区说明', '時區說明', 'time zone label'], template: ['范本', '範本', 'template']
+  };
+
+  // 表格中的状态。简体、繁体和英文写法都接受。
+  var STATUS_LABELS = {
+    waiting: ['等候中', '等候中', 'Waiting'], scheduled: ['已安排', '已安排', 'Scheduled'], confirmed: ['已确认', '已確認', 'Confirmed']
+  };
+
+  var REASONS = {
+    automated: ['这是系统或自动发出的邮件，不转寄也不回复。', '這是系統或自動發出的郵件，不轉寄也不回覆。', 'This is an automated message. It is not forwarded or answered.'],
+    keywords: ['看到的关键词：{words}。', '看到的關鍵字：{words}。', 'Keywords found: {words}.'],
+    inPatients: ['寄件人在病人名单中，由{name}负责。', '寄件人在病人名單中，由{name}負責。', 'The sender is on the patient list under {name}.'],
+    inQueue: ['寄件人在排期表中，由{name}负责。', '寄件人在排期表中，由{name}負責。', 'The sender is on the waiting list under {name}.'],
+    outsideDomain: ['医生的 email 不在诊所网域内，已停止转寄。', '醫生的 email 不在診所網域內，已停止轉寄。', 'The doctor\'s email is outside the clinic\'s domain, so it was not forwarded.'],
+    manyDoctors: ['这个 email 对应多位医生，请前台确认。', '這個 email 對應多位醫生，請櫃檯確認。', 'This email matches more than one doctor. The front desk needs to check.'],
+    noDoctor: ['名单中没有填写有效的负责医生，请前台确认。', '名單中沒有填寫有效的負責醫生，請櫃檯確認。', 'The list has no valid doctor for this patient. The front desk needs to check.'],
+    unknownSender: ['寄件人不在病人名单中，请前台确认。', '寄件人不在病人名單中，請櫃檯確認。', 'The sender is not on the patient list. The front desk needs to check.'],
+    replyToDiffers: ['回信地址与寄件人不同，为保护隐私，不写草稿。', '回信地址與寄件人不同，為保護隱私，不寫草稿。', 'The reply address differs from the sender. No draft was written, to protect privacy.'],
+    attachments: ['邮件有附件，程序没有读取附件内容。', '郵件有附件，程式沒有讀取附件內容。', 'The email has attachments, which were not read.'],
+    urgent: ['可能是紧急状况，请立刻由人处理。', '可能是緊急狀況，請立刻由人處理。', 'This may be an emergency. A person needs to handle it now.'],
+    clinical: ['涉及病情，由医生或护理人员回复。', '涉及病情，由醫生或護理人員回覆。', 'This is about medical care, so a doctor or nurse should reply.'],
+    change: ['改期和取消要在 Jane 里由人操作。', '改期和取消要在 Jane 裡由人操作。', 'Staff need to make changes and cancellations in Jane.'],
+    other: ['无法判断内容，请前台查看。', '無法判斷內容，請櫃檯查看。', 'The topic is unclear. The front desk needs to read it.'],
+    sharedEmail: ['多位病人共用这个 email，不能自动透露个人资料。', '多位病人共用這個 email，不能自動透露個人資料。', 'Several patients share this email, so personal details are not given automatically.'],
+    queueMissing: ['排期表中找不到这个 email。', '排期表中找不到這個 email。', 'This email is not on the waiting list.'],
+    queueDuplicate: ['排期表中有多笔相同 email 的登记。', '排期表中有多筆相同 email 的登記。', 'This email appears more than once on the waiting list.'],
+    queueStatus: ['排期状态是“{status}”，请前台回复。', '排期狀態是「{status}」，請櫃檯回覆。', 'The waiting list status is "{status}". The front desk should reply.'],
+    queueNoStatus: ['排期状态是空白，请前台回复。', '排期狀態是空白，請櫃檯回覆。', 'The waiting list status is blank. The front desk should reply.'],
+    queueBadDate: ['排期表的登记日期格式不正确。', '排期表的登記日期格式不正確。', 'The date joined on the waiting list is not valid.'],
+    queueFutureDate: ['排期表的登记日期在未来，请前台检查。', '排期表的登記日期在未來，請櫃檯檢查。', 'The date joined on the waiting list is in the future. The front desk needs to check.'],
+    queueUnreliable: ['排期表中有等候者的登记日期不正确，无法可靠计算顺序。', '排期表中有等候者的登記日期不正確，無法可靠計算順序。', 'Someone waiting has an invalid date joined, so positions cannot be worked out reliably.'],
+    queueMatched: ['email 与排期表相符，只回复本人的顺序。', 'email 與排期表相符，只回覆本人的順序。', 'The email matches the waiting list. The draft gives only this person\'s position.'],
+    existingUnknown: ['寄件人不在病人名单中，不能透露预约资料。', '寄件人不在病人名單中，不能透露預約資料。', 'The sender is not on the patient list, so appointment details are not given.'],
+    janeStale: ['Jane 导出资料已超过 {hours} 小时或时间不明，请到 Jane 查询。', 'Jane 匯出資料已超過 {hours} 小時或時間不明，請到 Jane 查詢。', 'The Jane export is more than {hours} hours old or has no valid time. Please check in Jane.'],
+    janeMissing: ['Jane 导出资料中找不到之后的预约。', 'Jane 匯出資料中找不到之後的預約。', 'The Jane export shows no upcoming appointment.'],
+    janeMatched: ['email 与 Jane 导出资料相符，只回复本人的预约。', 'email 與 Jane 匯出資料相符，只回覆本人的預約。', 'The email matches the Jane export. The draft gives only this person\'s appointment.'],
+    notConfigured: ['范本或设定还没填好：{fields}。', '範本或設定還沒填好：{fields}。', 'The template or settings are incomplete: {fields}.'],
+    drafted: ['已写好草稿，要由人看过再寄。', '已寫好草稿，要由人看過再寄。', 'A draft is ready. A person must review it before it is sent.'],
+    answered: ['诊所已经回复过，不再写草稿。', '診所已經回覆過，不再寫草稿。', 'The clinic has already replied, so no draft was written.']
+  };
+
+  function pick(triple, locale) { return triple[Math.max(0, LOCALES.indexOf(locale))]; }
+
+  function categoryLabel(category, locale) { return pick(CATEGORY_LABELS[category], locale); }
+
+  function statusKey(value) {
+    var wanted = text(value).trim().toLowerCase();
+    return Object.keys(STATUS_LABELS).filter(function (key) {
+      return STATUS_LABELS[key].some(function (label) { return label.toLowerCase() === wanted; });
+    })[0] || '';
+  }
+
+  function statusLabel(value, locale) {
+    var key = statusKey(value);
+    return key ? pick(STATUS_LABELS[key], locale) : text(value);
+  }
+
+  /** 把一条判断原因写成指定语言。 */
+  function describe(reason, locale) {
+    var comma = locale === 'en' ? ', ' : '、';
+    return pick(REASONS[reason.code], locale).replace(/\{(\w+)\}/g, function (_, key) {
+      var value = reason[key];
+      if (key === 'words') return value.join(comma);
+      if (key === 'fields') return value.map(function (f) { return FIELD_LABELS[f] ? pick(FIELD_LABELS[f], locale) : f; }).join(comma);
+      if (key === 'status') return statusLabel(value, locale);
+      return text(value);
+    });
+  }
 
   // 默认范本。正式使用前，请诊所逐条核准；{{ }} 会换成设定或该病人自己的资料。
   var DEFAULT_TEMPLATES = {
     booking_onsite: {
       zh: '您好，\n\n感谢您来信询问现场看诊。\n\n请从这里选择时间：{{bookingLink}}\n看诊地址：{{clinicAddress}}\n\n如需协助，请致电 {{clinicPhone}}。\n\n{{clinicName}}',
+      'zh-Hant': '您好，\n\n感謝您來信詢問現場看診。\n\n請從這裡選擇時間：{{bookingLink}}\n看診地址：{{clinicAddress}}\n\n如需協助，請致電 {{clinicPhone}}。\n\n{{clinicName}}',
       en: 'Hello,\n\nThank you for asking about an in-person visit.\n\nPlease choose a time here: {{bookingLink}}\nClinic address: {{clinicAddress}}\n\nIf you need help, please call {{clinicPhone}}.\n\n{{clinicName}}'
     },
     booking_us_remote: {
       zh: '您好，\n\n感谢您来信询问美国境内的远程看诊。\n\n请先回复您看诊当天所在的州，我们确认医生可以为您服务后，再为您安排时间。\n\n如需协助，请致电 {{clinicPhone}}。\n\n{{clinicName}}',
+      'zh-Hant': '您好，\n\n感謝您來信詢問美國境內的遠端看診。\n\n請先回覆您看診當天所在的州，我們確認醫生可以為您服務後，再為您安排時間。\n\n如需協助，請致電 {{clinicPhone}}。\n\n{{clinicName}}',
       en: 'Hello,\n\nThank you for asking about a remote visit within the United States.\n\nPlease reply with the state you will be in on the day of the visit. Once we confirm that a doctor can see you there, we will arrange a time.\n\nIf you need help, please call {{clinicPhone}}.\n\n{{clinicName}}'
     },
     booking_overseas_remote: {
       zh: '您好，\n\n感谢您来信询问美国境外的远程看诊。\n\n境外远程看诊目前需要排期。请回复您所在的国家或地区，以及想看的医生，我们确认后会与您联系。\n\n{{clinicName}}',
+      'zh-Hant': '您好，\n\n感謝您來信詢問美國境外的遠端看診。\n\n境外遠端看診目前需要排期。請回覆您所在的國家或地區，以及想看的醫生，我們確認後會與您聯絡。\n\n{{clinicName}}',
       en: 'Hello,\n\nThank you for asking about a remote visit from outside the United States.\n\nThese visits currently have a waiting list. Please reply with the country or region you are in and the doctor you would like to see, and we will contact you after we review it.\n\n{{clinicName}}'
     },
     booking_unclear: {
       zh: '您好，\n\n感谢您来信询问预约。请告诉我们您需要哪一种看诊：\n\n1. 到诊所现场看诊\n2. 美国境内远程看诊（请注明所在的州）\n3. 美国境外远程看诊（请注明所在的国家或地区）\n\n收到后，我们会告诉您下一步。\n\n{{clinicName}}',
+      'zh-Hant': '您好，\n\n感謝您來信詢問預約。請告訴我們您需要哪一種看診：\n\n1. 到診所現場看診\n2. 美國境內遠端看診（請註明所在的州）\n3. 美國境外遠端看診（請註明所在的國家或地區）\n\n收到後，我們會告訴您下一步。\n\n{{clinicName}}',
       en: 'Hello,\n\nThank you for asking about an appointment. Please tell us which type of visit you need:\n\n1. In person at the clinic\n2. Remote, within the United States (please include your state)\n3. Remote, outside the United States (please include your country or region)\n\nWe will then let you know the next step.\n\n{{clinicName}}'
     },
     queue: {
       zh: '您好，\n\n我们查到您的排期登记日期是 {{joinedDate}}，目前排在第 {{position}} 位。\n\n实际时间会因医生的安排而变动，轮到您时我们会主动联系您。\n\n{{clinicName}}',
+      'zh-Hant': '您好，\n\n我們查到您的排期登記日期是 {{joinedDate}}，目前排在第 {{position}} 位。\n\n實際時間會因醫生的安排而變動，輪到您時我們會主動聯絡您。\n\n{{clinicName}}',
       en: 'Hello,\n\nYou joined our waiting list on {{joinedDate}} and are currently number {{position}}.\n\nTiming depends on the doctor\'s schedule. We will contact you when it is your turn.\n\n{{clinicName}}'
     },
     existing: {
       zh: '您好，\n\n您的下一次预约是 {{appointmentTime}}（{{timezoneLabel}}）。\n\n如需更改，请致电 {{clinicPhone}}。\n\n{{clinicName}}',
+      'zh-Hant': '您好，\n\n您的下一次預約是 {{appointmentTime}}（{{timezoneLabel}}）。\n\n如需更改，請致電 {{clinicPhone}}。\n\n{{clinicName}}',
       en: 'Hello,\n\nYour next appointment is {{appointmentTime}} ({{timezoneLabel}}).\n\nTo change it, please call {{clinicPhone}}.\n\n{{clinicName}}'
     }
   };
@@ -111,7 +200,19 @@ var ClinicCore = (function () {
     });
   }
 
-  function language(body) { return /[\u4e00-\u9fff]/.test(body) ? 'zh' : 'en'; }
+  // 位置互相对应的常用简繁字，用来判断病人写的是简体还是繁体
+  var SIMPLIFIED = '们这个来时间说对预约请问吗谢诊线视讯远医药国现场号电话会还过后为与无开关应该联进轮队帮头觉给经样动种类当边脸听见长门体检报历湾';
+  var TRADITIONAL = '們這個來時間說對預約請問嗎謝診線視訊遠醫藥國現場號電話會還過後為與無開關應該聯進輪隊幫頭覺給經樣動種類當邊臉聽見長門體檢報歷灣';
+
+  function language(body) {
+    if (!/[\u4e00-\u9fff]/.test(body)) return 'en';
+    var score = 0;
+    body.split('').forEach(function (c) {
+      if (TRADITIONAL.indexOf(c) !== -1) score++;
+      if (SIMPLIFIED.indexOf(c) !== -1) score--;
+    });
+    return score > 0 ? 'zh-Hant' : 'zh';
+  }
 
   function isAutomated(email) {
     if (email.automated) return true;
@@ -121,7 +222,7 @@ var ClinicCore = (function () {
   function detectIntent(content) {
     var hits = {};
     Object.keys(KEYWORDS).forEach(function (group) { hits[group] = matches(content, group); });
-    var admin = ['change', 'queue', 'existing', 'booking'].some(function (g) { return hits[g].length > 0; });
+    var admin = ['change', 'queue', 'existing', 'booking', 'remote', 'onsite'].some(function (g) { return hits[g].length > 0; });
 
     var category = 'other';
     var used = [];
@@ -163,7 +264,7 @@ var ClinicCore = (function () {
   function queuePosition(row, data) {
     var perDoctor = (data.settings || {}).queueScope !== 'all';
     var waiting = (data.queue || []).map(function (r, i) { return { row: r, index: i }; }).filter(function (x) {
-      return x.row.status === '等候中' && (!perDoctor || x.row.doctorId === row.doctorId);
+      return statusKey(x.row.status) === 'waiting' && (!perDoctor || x.row.doctorId === row.doctorId);
     });
     waiting.sort(function (a, b) {
       return a.row.joinedDate < b.row.joinedDate ? -1 : a.row.joinedDate > b.row.joinedDate ? 1 : a.index - b.index;
@@ -175,7 +276,7 @@ var ClinicCore = (function () {
   function render(category, lang, values, templates) {
     var set = (templates && templates[category]) || DEFAULT_TEMPLATES[category];
     var source = set && (set[lang] || set.zh);
-    if (!source) return { text: '', missing: ['范本'] };
+    if (!source) return { text: '', missing: ['template'] };
     var missing = [];
     var output = source.replace(/\{\{\s*(\w+)\s*\}\}/g, function (_, key) {
       var value = text(values[key]).trim();
@@ -186,7 +287,7 @@ var ClinicCore = (function () {
   }
 
   /**
-   * 决定一封邮件怎么处理。只返回建议，不寄信。
+   * 决定一封邮件怎么处理。只返回建议，不寄信。原因用 describe() 转成文字。
    * now 与预约时间都用诊所当地时间的 "YYYY-MM-DD HH:mm"。
    */
   function process(email, data, now) {
@@ -196,20 +297,24 @@ var ClinicCore = (function () {
     var content = (text(email.subject) + '\n' + fresh).toLowerCase().replace(/[\u2018\u2019]/g, "'");
     var reasons = [];
     var result = {
-      category: 'automated', categoryLabel: '', doctor: null, forwardTo: '', frontDesk: false,
+      category: 'automated', doctor: null, forwardTo: '', frontDesk: false,
       draft: '', language: language(fresh || text(email.subject)), reasons: reasons
     };
-    function finish() { result.categoryLabel = CATEGORY_LABELS[result.category]; return result; }
-    function toStaff(reason) { result.frontDesk = true; result.draft = ''; reasons.push(reason); return finish(); }
+    function because(code, details) {
+      var reason = details || {};
+      reason.code = code;
+      reasons.push(reason);
+    }
+    function toStaff(code, details) { result.frontDesk = true; result.draft = ''; because(code, details); return result; }
 
     if (isAutomated(email)) {
-      reasons.push('这是系统或自动发出的邮件，不转寄也不回复。');
-      return finish();
+      because('automated');
+      return result;
     }
 
     var intent = detectIntent(content);
     result.category = intent.category;
-    if (intent.keywords.length) reasons.push('看到的关键词：' + intent.keywords.slice(0, 5).join('、') + '。');
+    if (intent.keywords.length) because('keywords', { words: intent.keywords.slice(0, 5) });
 
     var person = identify(from, data);
     if (person.doctor) {
@@ -218,67 +323,64 @@ var ClinicCore = (function () {
       if (target && domain && target.split('@')[1] === domain) {
         result.doctor = person.doctor;
         result.forwardTo = target;
-        reasons.push('寄件人在' + (person.count ? '病人名单' : '排期表') + '中，由' + person.doctor.name + '负责。');
+        because(person.count ? 'inPatients' : 'inQueue', { name: person.doctor.name });
       } else {
         result.frontDesk = true;
-        reasons.push('医生的 email 不在诊所网域内，已停止转寄。');
+        because('outsideDomain');
       }
     } else {
       result.frontDesk = true;
-      reasons.push(person.doctorCount > 1 ? '这个 email 对应多位医生，请前台确认。' :
-        person.count ? '名单中没有填写有效的负责医生，请前台确认。' : '寄件人不在病人名单中，请前台确认。');
+      because(person.doctorCount > 1 ? 'manyDoctors' : person.count ? 'noDoctor' : 'unknownSender');
     }
 
     // 回信地址和寄件人不同时，草稿可能寄给别人
     var replyTo = text(email.replyTo).trim();
-    if (!from || (replyTo && address(replyTo) !== from)) return toStaff('回信地址与寄件人不同，为保护隐私，不写草稿。');
-    if (email.hasAttachments && intent.category !== 'urgent') reasons.push('邮件有附件，程序没有读取附件内容。');
+    if (!from || (replyTo && address(replyTo) !== from)) return toStaff('replyToDiffers');
+    if (email.hasAttachments && intent.category !== 'urgent') because('attachments');
 
-    if (intent.category === 'urgent') return toStaff('可能是紧急状况，请立刻由人处理。');
-    if (intent.category === 'clinical') return toStaff('涉及病情，由医生或护理人员回复。');
-    if (intent.category === 'change') return toStaff('改期和取消要在 Jane 里由人操作。');
-    if (intent.category === 'other') return toStaff('无法判断内容，请前台查看。');
+    if (['urgent', 'clinical', 'change', 'other'].indexOf(intent.category) !== -1) return toStaff(intent.category);
 
     var values = {};
     ['clinicName', 'clinicPhone', 'clinicAddress', 'bookingLink', 'timezoneLabel'].forEach(function (k) { values[k] = settings[k]; });
 
     if (intent.category === 'queue' || intent.category === 'existing') {
-      if (person.count > 1) return toStaff('多位病人共用这个 email，不能自动透露个人资料。');
+      if (person.count > 1) return toStaff('sharedEmail');
     }
     if (intent.category === 'queue') {
       var rows = sameEmail(data.queue, from);
-      if (!rows.length) return toStaff('排期表中找不到这个 email。');
-      if (rows.length > 1) return toStaff('排期表中有多笔相同 email 的登记。');
-      if (rows[0].status !== '等候中') return toStaff('排期状态是“' + (text(rows[0].status) || '空白') + '”，请前台回复。');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(text(rows[0].joinedDate))) return toStaff('排期表的登记日期格式不正确。');
-      if (rows[0].joinedDate > now.slice(0, 10)) return toStaff('排期表的登记日期在未来，请前台检查。');
+      if (!rows.length) return toStaff('queueMissing');
+      if (rows.length > 1) return toStaff('queueDuplicate');
+      if (!text(rows[0].status).trim()) return toStaff('queueNoStatus');
+      if (statusKey(rows[0].status) !== 'waiting') return toStaff('queueStatus', { status: rows[0].status });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(text(rows[0].joinedDate))) return toStaff('queueBadDate');
+      if (rows[0].joinedDate > now.slice(0, 10)) return toStaff('queueFutureDate');
       var invalid = (data.queue || []).some(function (r) {
-        return r.status === '等候中' && !/^\d{4}-\d{2}-\d{2}$/.test(text(r.joinedDate));
+        return statusKey(r.status) === 'waiting' && !/^\d{4}-\d{2}-\d{2}$/.test(text(r.joinedDate));
       });
-      if (invalid) return toStaff('排期表中有等候者的登记日期不正确，无法可靠计算顺序。');
+      if (invalid) return toStaff('queueUnreliable');
       values.joinedDate = rows[0].joinedDate;
       values.position = queuePosition(rows[0], data);
-      reasons.push('email 与排期表相符，只回复本人的顺序。');
+      because('queueMatched');
     }
     if (intent.category === 'existing') {
-      if (!person.count) return toStaff('寄件人不在病人名单中，不能透露预约资料。');
+      if (!person.count) return toStaff('existingUnknown');
       var exported = text(settings.janeExportedAt);
       var age = hoursBetween(exported, now);
       var limit = Number(settings.janeMaxAgeHours) || 24;
-      if (age === null || age < 0 || age > limit) return toStaff('Jane 导出资料已超过 ' + limit + ' 小时或时间不明，请到 Jane 查询。');
+      if (age === null || age < 0 || age > limit) return toStaff('janeStale', { hours: limit });
       var upcoming = sameEmail(data.appointments, from).filter(function (a) {
-        return a.status === '已确认' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(text(a.time)) && a.time >= now;
+        return statusKey(a.status) === 'confirmed' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(text(a.time)) && a.time >= now;
       }).sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
-      if (!upcoming.length) return toStaff('Jane 导出资料中找不到之后的预约。');
+      if (!upcoming.length) return toStaff('janeMissing');
       values.appointmentTime = upcoming[0].time;
-      reasons.push('email 与 Jane 导出资料相符，只回复本人的预约。');
+      because('janeMatched');
     }
 
     var draft = render(intent.category, result.language, values, data.templates);
-    if (draft.missing.length) return toStaff('范本或设定还没填好：' + draft.missing.join('、') + '。');
+    if (draft.missing.length) return toStaff('notConfigured', { fields: draft.missing });
     result.draft = draft.text;
-    reasons.push('已写好草稿，要由人看过再寄。');
-    return finish();
+    because('drafted');
+    return result;
   }
 
   function hoursBetween(start, end) {
@@ -292,7 +394,7 @@ var ClinicCore = (function () {
 
   return {
     process: process, address: address, stripQuoted: stripQuoted, queuePosition: queuePosition,
-    CATEGORY_LABELS: CATEGORY_LABELS, DEFAULT_TEMPLATES: DEFAULT_TEMPLATES, KEYWORDS: KEYWORDS
+    describe: describe, categoryLabel: categoryLabel, statusLabel: statusLabel, LOCALES: LOCALES, DEFAULT_TEMPLATES: DEFAULT_TEMPLATES, KEYWORDS: KEYWORDS
   };
 })();
 
