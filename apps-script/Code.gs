@@ -53,7 +53,7 @@ function setup() {
     }
     if (key === 'templates') {
       Object.keys(ClinicCore.DEFAULT_TEMPLATES).forEach(function (category) {
-        ['zh', 'en'].forEach(function (lang) { rows.push([category, lang, ClinicCore.DEFAULT_TEMPLATES[category][lang]]); });
+        ['zh', 'zh-Hant', 'en'].forEach(function (lang) { rows.push([category, lang, ClinicCore.DEFAULT_TEMPLATES[category][lang]]); });
       });
     }
     var sheet = book.insertSheet(tab.name);
@@ -162,7 +162,7 @@ function handle_(item, mode, data, log, zone) {
     }, data, now);
     if (item.answered && result.draft) {
       result.draft = '';
-      result.reasons.push('诊所已经回复过，不再写草稿。');
+      result.reasons = result.reasons.filter(function (r) { return r.code !== 'drafted'; }).concat({ code: 'answered' });
     }
     var actions = [];
     if (result.forwardTo) actions.push('转寄');
@@ -179,8 +179,9 @@ function handle_(item, mode, data, log, zone) {
       }
     }
     // 记录中不保留邮件内容和关键词
-    var notes = result.reasons.filter(function (r) { return r.indexOf('看到的关键词') !== 0; }).join('');
-    log.getRange(row, 4, 1, 5).setValues([[result.categoryLabel, result.doctor ? result.doctor.name : '',
+    var notes = result.reasons.filter(function (r) { return r.code !== 'keywords'; })
+      .map(function (r) { return ClinicCore.describe(r); }).join('');
+    log.getRange(row, 4, 1, 5).setValues([[ClinicCore.categoryLabel(result.category), result.doctor ? result.doctor.name : '',
       actions.join('、') || '略过', notes, '完成']]);
   } catch (error) {
     log.getRange(row, STATUS_COLUMN).setValue('失败，请人工处理');

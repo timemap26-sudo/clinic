@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Core = require('../docs/core.js');
-const Demo = require('../docs/demo-data.js');
+const demoData = require('../docs/demo-data.js');
+const Demo = demoData('zh-Hans');
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const run = (email, change) => {
@@ -19,11 +20,45 @@ test('示范邮件的分类、转寄和草稿都符合预期', () => {
     ['booking_onsite', null, true], ['change', 'zhang', false], ['queue', 'wang', false],
     ['booking_unclear', 'li', false], ['booking_unclear', null, true], ['automated', null, false]
   ];
-  const actual = Demo.emails.map((e) => {
-    const r = Core.process(e, Demo, Demo.now);
-    return [r.category, r.doctor && r.doctor.id, Boolean(r.draft)];
-  });
-  assert.deepEqual(actual, expected);
+  for (const locale of Core.LOCALES) {
+    const data = demoData(locale);
+    const actual = data.emails.map((e) => {
+      const r = Core.process(e, data, data.now);
+      return [r.category, r.doctor && r.doctor.id, Boolean(r.draft)];
+    });
+    assert.deepEqual(actual, expected, locale);
+  }
+});
+
+test('草稿跟随病人写信用的语言', () => {
+  const expected = { 'zh-Hans': 'zh', 'zh-Hant': 'zh-Hant', en: 'en' };
+  for (const locale of Core.LOCALES) {
+    const data = demoData(locale);
+    for (const e of data.emails) {
+      const r = Core.process(e, data, data.now);
+      if (r.draft) assert.equal(r.language, expected[locale], e.subject);
+    }
+  }
+  assert.match(run({ body: '請問排隊進度', from: 'patient.e@example.com' }).draft, /目前排在第 2 位。\n\n實際時間/);
+});
+
+test('每个判断原因在三种语言都有文字', () => {
+  const asks = ['胸痛', '药', '改期', '你好', '排期进度', '我的预约是哪天', '想预约现场看诊'];
+  for (const from of ['patient.e@example.com', 'patient.b@example.com', 'family.g@example.com', 'x@example.com']) {
+    for (const body of asks) {
+      for (const reason of run({ from, body }).reasons) {
+        for (const locale of Core.LOCALES) assert.doesNotMatch(Core.describe(reason, locale), /undefined|[{}]/);
+        if (reason.code !== 'keywords' && !reason.name) assert.doesNotMatch(Core.describe(reason, 'en'), /[\u4e00-\u9fff]/);
+      }
+    }
+  }
+});
+
+test('状态接受简体、繁体和英文', () => {
+  const ask = { from: 'patient.b@example.com', body: 'when is my appointment' };
+  assert.notEqual(run(ask, (d) => { d.appointments[0].status = '已確認'; }).draft, '');
+  assert.notEqual(run(ask, (d) => { d.appointments[0].status = 'Confirmed'; }).draft, '');
+  assert.equal(run(ask, (d) => { d.appointments[0].status = '已取消'; }).draft, '');
 });
 
 test('排期只计算同一位医生仍在等候的人', () => {
@@ -116,10 +151,21 @@ test('Jane 资料过期或预约已过时，不回复预约时间', () => {
 test('设定没填好时不写草稿', () => {
   const r = run({ body: '想预约现场看诊' }, (d) => { d.settings.bookingLink = ''; });
   assert.equal(r.draft, '');
-  assert.match(r.reasons.join(), /bookingLink/);
+  assert.match(Core.describe(r.reasons.at(-1), 'zh-Hant'), /預約網址/);
 });
 
 test('Apps Script 的核心规则与网页版一致', () => {
   const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   assert.equal(read('apps-script/Core.gs'), read('docs/core.js'));
+});
+
+test('界面文字三种语言都齐全，页面用到的都存在', () => {
+  const { UI_TEXT, HERBS } = require('../docs/i18n.js');
+  for (const [key, values] of [...Object.entries(UI_TEXT), ...HERBS.entries()]) {
+    assert.equal(values.length, 3, key);
+    assert.ok(values.every(Boolean), key);
+    assert.doesNotMatch(values[2], /[\u4e00-\u9fff]/, key);
+  }
+  const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8');
+  for (const [, key] of html.matchAll(/data-t="(\w+)"/g)) assert.ok(UI_TEXT[key], key);
 });
