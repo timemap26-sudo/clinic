@@ -1,0 +1,9 @@
+{
+  "name": "clinic-mail-assistant",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "sync": "cp docs/core.js apps-script/Core.gs",
+    "test": "node --test tests/*.test.js"
+  }
+}
